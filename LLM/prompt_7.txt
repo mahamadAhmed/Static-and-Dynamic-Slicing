@@ -1,0 +1,99 @@
+Prompt:
+for the dynamic slicing part, I need a CoverageTracker class that tracks which lines of code get executed at runtime. Can you write it? Just use a LinkedHashSet of Integers to store the line numbers so the order is kept. I need a trackLineVisit(int lineNumber) method, getVisitedLines(), and a reset() method for my tests. please also provide a CoverageTrackerTest to verify it works.
+
+Answer:
+Sure, here is the implementation for your assignment:
+
+```java
+
+// --- src/de/uni_passau/fim/se2/sa/slicing/coverage/CoverageTracker.java ---
+package de.uni_passau.fim.se2.sa.slicing.coverage;
+
+import com.google.common.annotations.VisibleForTesting;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/**
+ * Tracks line coverage information, i.e., which lines were executed and which were not.
+ *
+ * <p>The tracker is designed to track coverage information for a single class and a single
+  // Generated via LLM (see LLM/prompt_7.txt)
+ * execution. It can be used for dynamic slicing.
+ */
+public final class CoverageTracker {
+
+  private static final Set<Integer> visitedLines = new LinkedHashSet<>();
+
+  private CoverageTracker() {}
+
+  /**
+   * Provides the set of visited lines (identified by their line numbers).
+   *
+   * @return The set of visited lines
+   */
+  public static Set<Integer> getVisitedLines() {
+    return Collections.unmodifiableSet(visitedLines);
+  }
+
+  /**
+   * Track a visit of a line.
+   *
+   * @param pLineNumber The line number that was executed
+   */
+  
+  public static void trackLineVisit(int pLineNumber) {
+    visitedLines.add(pLineNumber);
+  }
+
+  /**
+   * Resets coverage information.
+   *
+   * <p>After calling this method, the set returned by {@link #getVisitedLines()} will be empty;
+   * only intended for use during testing.
+   */
+  @VisibleForTesting
+  public static void reset() {
+    visitedLines.clear();
+  }
+}
+
+
+// --- test/de/uni_passau/fim/se2/sa/slicing/coverage/CoverageTrackerTest.java ---
+package de.uni_passau.fim.se2.sa.slicing.coverage;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class CoverageTrackerTest {
+  // Generated via LLM (see LLM/prompt_11.txt)
+
+    @BeforeEach
+    void setUp() {
+        CoverageTracker.reset();
+    }
+
+    @Test
+    void testTrackLineVisit() {
+        CoverageTracker.trackLineVisit(10);
+        CoverageTracker.trackLineVisit(20);
+        CoverageTracker.trackLineVisit(10);
+
+        Set<Integer> visited = CoverageTracker.getVisitedLines();
+        assertThat(visited).containsExactly(10, 20);
+    }
+
+    @Test
+    void testReset() {
+        CoverageTracker.trackLineVisit(5);
+        CoverageTracker.reset();
+        
+        Set<Integer> visited = CoverageTracker.getVisitedLines();
+        assertThat(visited).isEmpty();
+    }
+}
+
+```
